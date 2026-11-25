@@ -447,8 +447,9 @@ pub struct Config {
     /// Picker gradient border configuration
     #[serde(default)]
     pub gradient_borders: GradientBorderConfig,
-    #[serde(default)]
+    /// Whether to use rounded corners for UI elements. Defaults to `false`.
     pub rounded_corners: bool,
+    /// Symbol to use for the picker selection indicator. Defaults to `">"`.
     pub picker_symbol: String,
 }
 
@@ -1497,6 +1498,7 @@ pub struct Editor {
     pub cursor_cache: CursorCache,
 
     pub editor_clipping: ClippingConfiguration,
+    pub dock_clipping: ClippingConfiguration,
 
     pub workspace_trust: WorkspaceTrust,
 }
@@ -1632,6 +1634,7 @@ impl Editor {
             mouse_down_range: None,
             cursor_cache: CursorCache::default(),
             editor_clipping: ClippingConfiguration::default(),
+            dock_clipping: ClippingConfiguration::default(),
             dir_stack: VecDeque::with_capacity(DIR_STACK_CAP),
             workspace_trust,
         }

@@ -1,6 +1,6 @@
 use crate::compositor::{Component, Context, Event, EventResult};
 use crate::ui::prompt::{Completion, Prompt, PromptEvent};
-use crate::ui::{self, gradient_border::GradientBorder};
+use crate::ui::gradient_border::GradientBorder;
 use helix_core::{Position, unicode::width::UnicodeWidthStr};
 use helix_view::{
     graphics::{CursorKind, Rect},
@@ -152,11 +152,7 @@ impl CmdlinePopup {
         } else {
             ""
         };
-        let prefix_text = if icon.is_empty() {
-            "".to_string()
-        } else {
-            format!("{} ", icon) // Just the icon with space
-        };
+        let prefix_text = "> ".to_string();
 
         if !prefix_text.is_empty() {
             let prompt_color = theme.get("ui.text.focus");
@@ -369,9 +365,9 @@ impl Component for CmdlinePopup {
                     ""
                 };
                 let prefix_width = if icon.is_empty() {
-                    0
+                    2 // "> " prefix
                 } else {
-                    icon.width() + 1 // icon + space
+                    icon.width() + 1 + 2 // icon + space + "> "
                 };
 
                 let inner_area = Block::default()
