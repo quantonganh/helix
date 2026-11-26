@@ -763,6 +763,7 @@ impl EditorView {
 
         let doc_index = paths.iter().position(|p| p == &doc_path).unwrap();
         let doc_components_len = components[doc_index].len();
+        let max_components_len = components.iter().map(Vec::len).max().unwrap_or(0);
 
         let mut k = 1;
 
@@ -786,6 +787,10 @@ impl EditorView {
 
             if count == 0 {
                 return curr_doc.join(MAIN_SEPARATOR_STR);
+            }
+
+            if k >= max_components_len {
+                return format!("{} #{}", curr_doc.join(MAIN_SEPARATOR_STR), doc.id());
             }
 
             k += 1;
