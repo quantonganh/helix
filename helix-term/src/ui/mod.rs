@@ -1,5 +1,5 @@
-mod completion;
 pub mod cmdline_popup;
+mod completion;
 mod document;
 pub(crate) mod editor;
 mod extension;
@@ -22,10 +22,10 @@ use crate::compositor::Compositor;
 use crate::filter_picker_entry;
 use crate::job::{self, Callback};
 pub use cmdline_popup::CmdlinePopup;
-pub use helix_view::editor::CmdlineStyle;
 pub use completion::Completion;
 pub use editor::EditorView;
 use helix_stdx::rope;
+pub use helix_view::editor::CmdlineStyle;
 use helix_view::theme::Style;
 pub use markdown::Markdown;
 pub use menu::Menu;
@@ -102,7 +102,8 @@ pub fn prompt_with_input(
                 completion_fn,
                 callback_fn,
                 CmdlineStyle::Popup,
-            ).with_line(input, cx.editor);
+            )
+            .with_line(input, cx.editor);
             cx.push_layer(Box::new(cmdline));
         }
         CmdlineStyle::Bottom => {
@@ -144,7 +145,7 @@ pub fn raw_regex_prompt(
 
     match config.cmdline.style {
         CmdlineStyle::Popup => {
-            let mut cmdline = CmdlinePopup::new(
+            let cmdline = CmdlinePopup::new(
                 prompt,
                 history_register,
                 completion_fn,

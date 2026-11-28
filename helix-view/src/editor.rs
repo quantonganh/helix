@@ -573,6 +573,7 @@ pub struct CmdlineConfig {
     pub min_popup_width: u16,
     /// Maximum width for popup cmdline. Defaults to 80.
     pub max_popup_width: u16,
+    pub use_full_height: bool,
     /// Customizable icons for different command types.
     pub icons: CmdlineIcons,
 }
@@ -584,6 +585,7 @@ impl Default for CmdlineConfig {
             show_icons: true,
             min_popup_width: 40,
             max_popup_width: 80,
+            use_full_height: false,
             icons: CmdlineIcons::default(),
         }
     }

@@ -1735,8 +1735,15 @@ impl Component for EditorView {
             area = area.clip_right(right);
         }
 
-        // -1 for commandline and -1 for bufferline
-        let mut editor_area = area.clip_bottom(1);
+        // Reserve bottom row for commandline only when NOT using popup with full-height
+        let mut editor_area = if config.cmdline.style == helix_view::editor::CmdlineStyle::Popup
+            && config.cmdline.use_full_height
+        {
+            area // Use full height
+        } else {
+            area.clip_bottom(1) // Reserve for commandline
+        };
+
         if use_bufferline {
             editor_area = editor_area.clip_top(1);
         }
