@@ -128,7 +128,11 @@ impl CmdlinePopup {
             let border_style = theme.get("ui.popup.border");
             let background_style = theme.get("ui.popup");
 
-            let border_type = BorderType::new(cx.editor.config().rounded_corners);
+            let border_type = if cx.editor.config().rounded_corners {
+                BorderType::Rounded
+            } else {
+                BorderType::Plain
+            };
             let block = Block::default()
                 .borders(tui::widgets::Borders::ALL)
                 .border_type(border_type)
@@ -249,7 +253,11 @@ impl CmdlinePopup {
             }
         } else {
             // Use traditional border
-            let border_type = BorderType::new(cx.editor.config().rounded_corners);
+            let border_type = if cx.editor.config().rounded_corners {
+                BorderType::Rounded
+            } else {
+                BorderType::Plain
+            };
             let block = Block::default()
                 .borders(tui::widgets::Borders::ALL)
                 .border_type(border_type)
@@ -387,9 +395,9 @@ impl Component for CmdlinePopup {
                 // Add 1 for the truncation indicator "…" if we're scrolled
                 let indicator_offset = if truncate_start { 1 } else { 0 };
                 let cursor_offset = (visible_cursor_offset + indicator_offset) as u16;
-                let clamped_offset = cursor_offset.min(input_area.width.saturating_sub(1));
-                let cursor_x = input_area.x as usize + clamped_offset as usize;
-                let cursor_y = input_area.y as usize;
+                let clamped_offset = cursor_offset.min(inner_area.width.saturating_sub(1));
+                let cursor_x = inner_area.x as usize + prefix_width + clamped_offset as usize;
+                let cursor_y = inner_area.y as usize;
 
                 (
                     Some(Position::new(cursor_y, cursor_x)),

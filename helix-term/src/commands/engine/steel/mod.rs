@@ -1758,6 +1758,10 @@ impl super::PluginSystem for SteelScriptingEngine {
         engine.register_value(CTX, SteelVal::Void);
         engine.register_value(CONFIG, SteelVal::Void);
 
+        if let Some(target) = alternative_runtime_search_path() {
+            let _ = std::fs::remove_file(target.join("persistent.scm"));
+        }
+
         configure_builtin_sources(&mut engine, true);
         // Generate documentation as well
         if let Some(target) = alternative_runtime_search_path() {

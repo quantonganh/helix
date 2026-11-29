@@ -447,6 +447,9 @@ pub struct Config {
     /// Picker gradient border configuration
     #[serde(default)]
     pub gradient_borders: GradientBorderConfig,
+    #[serde(default)]
+    pub rounded_corners: bool,
+    pub picker_symbol: String,
 }
 
 /// User-facing configuration for `[editor.workspace-trust]`.
@@ -550,7 +553,6 @@ impl PickerStartPosition {
     pub fn is_current(self) -> bool {
         matches!(self, Self::Current)
     }
-}
 }
 
 #[derive(Debug, Default, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize, Clone, Copy)]
@@ -1389,6 +1391,8 @@ impl Default for Config {
             workspace_trust: WorkspaceTrustConfig::default(),
             cmdline: CmdlineConfig::default(),
             gradient_borders: GradientBorderConfig::default(),
+            rounded_corners: false,
+            picker_symbol: " > ".to_string(),
         }
     }
 }
