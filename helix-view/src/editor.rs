@@ -451,6 +451,7 @@ pub struct Config {
     pub rounded_corners: bool,
     /// Symbol to use for the picker selection indicator. Defaults to `">"`.
     pub picker_symbol: String,
+    pub open_picker_on_directory: bool,
 }
 
 /// User-facing configuration for `[editor.workspace-trust]`.
@@ -1394,6 +1395,7 @@ impl Default for Config {
             gradient_borders: GradientBorderConfig::default(),
             rounded_corners: false,
             picker_symbol: " > ".to_string(),
+            open_picker_on_directory: true,
         }
     }
 }
