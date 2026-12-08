@@ -313,6 +313,38 @@ impl Application {
         self.terminal.draw(pos, kind).unwrap();
     }
 
+    pub fn execute_startup_commands(&mut self, commands: Vec<String>) {
+        if commands.is_empty() {
+            return;
+        }
+
+        let mut errors = Vec::new();
+        let mut cx = crate::compositor::Context {
+            editor: &mut self.editor,
+            jobs: &mut self.jobs,
+            scroll: None,
+        };
+
+        for command in commands {
+            let command = command.strip_prefix(':').unwrap_or(&command).trim();
+            if command.is_empty() {
+                return;
+            }
+
+            if let Err(err) = crate::commands::typed::execute_command_line(
+                &mut cx,
+                &command,
+                crate::ui::PromptEvent::Validate,
+            ) {
+                errors.push(err.to_string());
+            }
+        }
+
+        if let Some(err) = errors.into_iter().next() {
+            self.editor.set_error(err);
+        }
+    }
+
     pub async fn event_loop<S>(&mut self, input_stream: &mut S)
     where
         S: Stream<Item = std::io::Result<TerminalEvent>> + Unpin,
