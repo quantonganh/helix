@@ -31,7 +31,13 @@ use helix_view::{
     keyboard::{KeyCode, KeyModifiers},
     Document, DocumentId, Editor, Theme, View, ViewId,
 };
-use std::{mem::take, num::NonZeroUsize, ops, path::{PathBuf, MAIN_SEPARATOR, MAIN_SEPARATOR_STR}, rc::Rc};
+use std::{
+    mem::take,
+    num::NonZeroUsize,
+    ops,
+    path::{PathBuf, MAIN_SEPARATOR, MAIN_SEPARATOR_STR},
+    rc::Rc,
+};
 
 use tui::{buffer::Buffer as Surface, text::Span};
 
@@ -44,6 +50,7 @@ pub struct EditorView {
     spinners: ProgressSpinners,
     /// Tracks if the terminal window is focused by reaction to terminal focus events
     terminal_focused: bool,
+    last_rendered_area: Option<Rect>,
 }
 
 #[derive(Debug, Clone)]
@@ -67,6 +74,7 @@ impl EditorView {
             completion: None,
             spinners: ProgressSpinners::default(),
             terminal_focused: true,
+            last_rendered_area: None,
         }
     }
 
@@ -700,7 +708,7 @@ impl EditorView {
             .theme
             .try_get("ui.bufferline.separator")
             .unwrap_or(bufferline_inactive);
-            
+
         let mut x = viewport.x;
         let current_doc = view!(editor).doc;
 
@@ -1707,6 +1715,7 @@ impl Component for EditorView {
     }
 
     fn render(&mut self, area: Rect, surface: &mut Surface, cx: &mut Context) {
+        self.last_rendered_area = Some(area);
         // clear with background color
         surface.set_style(area, cx.editor.theme.get("ui.background"));
         let config = cx.editor.config();
@@ -1868,9 +1877,14 @@ impl Component for EditorView {
                 );
             }
         }
+    }
 
+    fn render_top(&mut self, _area: Rect, surface: &mut Surface, cx: &mut Context) {
+        let Some(render_area) = self.last_rendered_area else {
+            return;
+        };
         if let Some(completion) = self.completion.as_mut() {
-            completion.render(area, surface, cx);
+            completion.render(render_area, surface, cx);
         }
     }
 

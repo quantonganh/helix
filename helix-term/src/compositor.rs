@@ -78,6 +78,8 @@ pub trait Component: Any + AnyComponent {
     /// Render the component onto the provided surface.
     fn render(&mut self, area: Rect, frame: &mut Surface, ctx: &mut Context);
 
+    fn render_top(&mut self, _area: Rect, _frame: &mut Surface, _ctx: &mut Context) {}
+
     /// Get cursor position and cursor kind.
     fn cursor(&self, _area: Rect, _ctx: &Editor) -> (Option<Position>, CursorKind) {
         (None, CursorKind::Hidden)
@@ -323,11 +325,19 @@ impl Compositor {
         let areas = self.layer_areas(area, &placements);
         cx.editor.dock_clipping = Self::dock_clipping(&placements);
 
-        for (layer, layer_area) in self.layers.iter_mut().zip(areas) {
+        for (layer, layer_area) in self.layers.iter_mut().zip(areas.iter().cloned()) {
             layer.set_area(layer_area);
             if layer.should_update() {
                 layer.render(layer_area, surface, cx)
             };
+        }
+
+        // Leave composited dock clipping active; stale placement from a single frame
+        // can trigger an unnecessary editor-width reflow and flicker.
+        cx.editor.dock_clipping = Self::dock_clipping(&self.layer_placements());
+
+        for (layer, layer_area) in self.layers.iter_mut().zip(areas) {
+            layer.render_top(layer_area, surface, cx);
         }
     }
 

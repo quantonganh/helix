@@ -146,14 +146,15 @@ impl<T: Component> Popup<T> {
         };
 
         // -- make sure frame doesn't stick out of bounds
-        let mut rel_x = position.col as u16;
-        let mut rel_y = position.row as u16;
+        // Cursor position is absolute screen coords; convert to viewport-local coords.
+        let mut rel_x = (position.col as u16).saturating_sub(viewport.x);
+        let mut rel_y = (position.row as u16).saturating_sub(viewport.y);
 
         // if there's a orientation preference, use that
         // if we're on the top part of the screen, do below
         // if we're on the bottom part, do above
         let can_put_below = viewport.height > rel_y + MIN_HEIGHT;
-        let can_put_above = rel_y.checked_sub(MIN_HEIGHT).is_some();
+        let can_put_above = rel_y >= MIN_HEIGHT;
         let final_pos = match self.position_bias {
             Open::Below => match can_put_below {
                 true => Open::Below,
@@ -200,13 +201,18 @@ impl<T: Component> Popup<T> {
 
         let area = match final_pos {
             Open::Above => {
-                rel_y = rel_y.saturating_sub(height);
-                Rect::new(rel_x, rel_y, width, position.row as u16 - rel_y)
+                let top = rel_y.saturating_sub(height);
+                Rect::new(
+                    viewport.x + rel_x,
+                    viewport.y + top,
+                    width,
+                    rel_y.saturating_sub(top),
+                )
             }
             Open::Below => {
-                rel_y += 1;
-                let y_max = viewport.bottom().min(height + rel_y);
-                Rect::new(rel_x, rel_y, width, y_max - rel_y)
+                let top = rel_y + 1;
+                let y_max = viewport.height.min(height + top);
+                Rect::new(viewport.x + rel_x, viewport.y + top, width, y_max - top)
             }
         };
         RenderInfo {
