@@ -118,14 +118,8 @@ fn install_event_reader(event_reader: TerminalEventReaderHandle) {
 
 fn reload_engine() {
     enter_engine(|engine| {
-        // Install a new generation. Anything using the old engine at this point
-        // should (hopefully) gracefully go out of scope.
-        increment_generation();
-
         reset_buffer_extension_keymap();
         reset_lsp_call_registry();
-
-        *engine = setup();
     })
 }
 
